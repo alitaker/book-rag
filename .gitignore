@@ -1,0 +1,7 @@
+data/
+.tmp_*/
+__pycache__/
+*.pyc
+.venv/
+.env
+*.log

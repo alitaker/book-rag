@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAG locale</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+  <script defer src="alpine.min.js"></script>
+</head>
+<body>
+<main x-data="ragApp()" x-init="init()" x-cloak>
+
+  <header>
+    <h1>RAG locale</h1>
+    <span class="status" :title="statusDetail">
+      <span class="dot" :class="statusClass"></span><span x-text="statusText"></span>
+    </span>
+  </header>
+
+  <form class="panel" @submit.prevent="ask()">
+    <textarea
+      x-model="question"
+      x-ref="question"
+      placeholder="Scrivi la domanda o il prompt… (Ctrl+Invio per inviare)"
+      @keydown.ctrl.enter.prevent="ask()"
+      @keydown.meta.enter.prevent="ask()"
+      :disabled="loading"
+      autofocus></textarea>
+
+    <div class="controls">
+      <label title="Numero di passaggi recuperati">
+        Fonti <input type="number" min="1" max="30" x-model.number="k">
+      </label>
+      <label title="Filtra i candidati per topic LDA">
+        <input type="checkbox" x-model="useTopics"> Topic LDA
+      </label>
+      <label title="Riordina con il cross-encoder">
+        <input type="checkbox" x-model="useRerank"> Reranker
+      </label>
+      <label title="Includi le risposte promosse a conoscenza">
+        <input type="checkbox" x-model="includeDerived"> Conoscenza derivata
+      </label>
+      <span class="spacer"></span>
+      <button type="button" class="secondary" @click="clear()" :disabled="loading">Pulisci</button>
+      <button type="submit" :disabled="loading || !question.trim()">
+        <span x-show="!loading">Chiedi</span>
+        <span x-show="loading">In corso…</span>
+      </button>
+    </div>
+  </form>
+
+  <div class="alert error" x-show="error" x-text="error"></div>
+
+  <div class="panel" x-show="loading">
+    <span class="spinner"></span>
+    <span>Recupero, rerank e generazione in corso<span x-text="elapsedLabel"></span></span>
+  </div>
+
+  <template x-if="result">
+    <div>
+      <template x-for="w in result.warnings" :key="w">
+        <div class="alert warn" x-text="w"></div>
+      </template>
+
+      <section class="panel">
+        <div class="answer" x-text="result.answer"></div>
+        <div class="meta">
+          <span x-text="'Tempo: ' + result.elapsed.toFixed(1) + ' s'"></span>
+          <template x-if="result.topics && result.topics.length">
+            <span x-text="' · Topic: ' + result.topics.join(', ')"></span>
+          </template>
+        </div>
+      </section>
+
+      <section class="panel" x-show="result.citations.length">
+        <h2>Fonti</h2>
+        <ol class="sources">
+          <template x-for="c in result.citations" :key="c.n">
+            <li>
+              <span x-text="c.citation"></span>
+              <span class="score" x-text="c.score.toFixed(4)"></span>
+              <span class="derived" x-show="c.kind === 'derived'">derivata</span>
+            </li>
+          </template>
+        </ol>
+      </section>
+    </div>
+  </template>
+
+  <footer>
+    <span x-text="footer"></span>
+  </footer>
+</main>
+</body>
+</html>

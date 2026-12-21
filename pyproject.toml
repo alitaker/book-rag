@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qdrant-lda-rag"
+version = "1.11.1"
+description = "RAG locale con Qdrant, LDA, Contextual Retrieval e reranker"
+requires-python = ">=3.10"
+dependencies = [
+  "qdrant-client>=1.9",
+  "scikit-learn>=1.3",
+  "numpy>=1.24",
+  "joblib>=1.3",
+  "PyYAML>=6.0",
+  "requests>=2.31",
+  "pypdf>=4.0",
+  "EbookLib>=0.18",
+  "rank-bm25>=0.2.2",
+  "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+local-models = ["sentence-transformers>=3.0", "torch>=2.1"]
+
+[project.scripts]
+rag = "rag.cli:main"
+
+[tool.setuptools]
+packages = ["rag", "rag.web"]
+
+[tool.setuptools.package-data]
+"rag.web" = ["static/*"]
